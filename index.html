@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster Pro - AI Project Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.3rem;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-trend {
+            font-size: 0.85rem;
+            color: #28a745;
+            margin-top: 0.5rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .task-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .task-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .task-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-progress { background: #ffc107; color: #000; }
+        .status-completed { background: #28a745; color: white; }
+        .status-pending { background: #6c757d; color: white; }
+        
+        .task-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+        
+        .team-member {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .member-info {
+            flex: 1;
+        }
+        
+        .member-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .member-tasks {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .settings-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .settings-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: #667eea;
+        }
+        
+        .close {
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .close:hover {
+            color: #667eea;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .setting-group {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .setting-group:last-of-type {
+            border-bottom: none;
+        }
+        
+        .setting-group h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .setting-group p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .setting-select, .setting-input {
+            padding: 0.6rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        .setting-select:focus, .setting-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .integration-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .integration-list label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .integration-list input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .prediction-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+        
+        .prediction-card h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .prediction-date {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>TaskMaster Pro</h1>
+                <p>AI-Powered Project Management Intelligence</p>
+            </div>
+            <button class="settings-btn" onclick="toggleSettings()">⚙️ Settings</button>
+        </div>
+    </div>
+    
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <span class="close" onclick="toggleSettings()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <h3>🤖 Auto-Assignment</h3>
+                    <label class="switch">
+                        <input type="checkbox" id="autoAssign" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <p>Automatically assign tasks based on team capacity</p>
+                </div>
+                
+                <div class="setting-group">
+                    <h3>📊 ML Predictions</h3>
+                    <label class="switch">
+                        <input type="checkbox" id="mlPredictions" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <p>Enable AI-powered deadline predictions</p>
+                </div>
+                
+                <div class="setting-group">
+                    <h3>🔔 Notifications</h3>
+                    <label class="switch">
+                        <input type="checkbox" id="notifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <p>Receive task updates and reminders</p>
+                </div>
+                
+                <div class="setting-group">
+                    <h3>🎨 Theme</h3>
+                    <select id="theme" class="setting-select">
+                        <option value="purple">Purple Gradient (Default)</option>
+                        <option value="blue">Ocean Blue</option>
+                        <option value="dark">Dark Mode</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <h3>📅 Work Hours</h3>
+                    <input type="time" id="startTime" value="09:00" class="setting-input">
+                    <span style="margin: 0 10px;">to</span>
+                    <input type="time" id="endTime" value="17:00" class="setting-input">
+                </div>
+                
+                <div class="setting-group">
+                    <h3>🔗 Integrations</h3>
+                    <div class="integration-list">
+                        <label><input type="checkbox" checked> Slack</label>
+                        <label><input type="checkbox" checked> Jira</label>
+                        <label><input type="checkbox"> Trello</label>
+                        <label><input type="checkbox"> GitHub</label>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="saveSettings()">💾 Save Settings</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="stat-card">
+                <h3>Active Projects</h3>
+                <div class="stat-value">12</div>
+                <div class="stat-trend">↑ 3 from last month</div>
+            </div>
+            <div class="stat-card">
+                <h3>Tasks Completed</h3>
+                <div class="stat-value">248</div>
+                <div class="stat-trend">↑ 15% efficiency</div>
+            </div>
+            <div class="stat-card">
+                <h3>Team Members</h3>
+                <div class="stat-value">18</div>
+                <div class="stat-trend">↑ 2 new this week</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Completion</h3>
+                <div class="stat-value">89%</div>
+                <div class="stat-trend">↑ 4% improvement</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>🎯 Active Tasks - Auto-Assigned</h2>
+                
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-title">Implement authentication system</div>
+                        <span class="task-status status-progress">In Progress</span>
+                    </div>
+                    <div class="task-meta">
+                        <span>👤 Sarah Chen</span>
+                        <span>📅 Due: Dec 8</span>
+                        <span>⚡ Priority: High</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                </div>
+                
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-title">Design dashboard UI mockups</div>
+                        <span class="task-status status-completed">Completed</span>
+                    </div>
+                    <div class="task-meta">
+                        <span>👤 Marcus Johnson</span>
+                        <span>📅 Completed: Nov 28</span>
+                        <span>⚡ Priority: Medium</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-title">Database optimization review</div>
+                        <span class="task-status status-pending">Pending</span>
+                    </div>
+                    <div class="task-meta">
+                        <span>👤 Auto-assign pending...</span>
+                        <span>📅 Due: Dec 15</span>
+                        <span>⚡ Priority: Low</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-title">API documentation update</div>
+                        <span class="task-status status-progress">In Progress</span>
+                    </div>
+                    <div class="task-meta">
+                        <span>👤 Emily Rodriguez</span>
+                        <span>📅 Due: Dec 5</span>
+                        <span>⚡ Priority: High</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%"></div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="autoAssign()">🤖 Auto-Assign New Tasks</button>
+            </div>
+            
+            <div>
+                <div class="section">
+                    <h2>👥 Team Analytics</h2>
+                    
+                    <div class="team-member">
+                        <div class="avatar">SC</div>
+                        <div class="member-info">
+                            <div class="member-name">Sarah Chen</div>
+                            <div class="member-tasks">8 tasks • 92% completion rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="avatar">MJ</div>
+                        <div class="member-info">
+                            <div class="member-name">Marcus Johnson</div>
+                            <div class="member-tasks">12 tasks • 88% completion rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="avatar">ER</div>
+                        <div class="member-info">
+                            <div class="member-name">Emily Rodriguez</div>
+                            <div class="member-tasks">6 tasks • 95% completion rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="avatar">DK</div>
+                        <div class="member-info">
+                            <div class="member-name">David Kim</div>
+                            <div class="member-tasks">10 tasks • 85% completion rate</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="prediction-card">
+                    <h4>🔮 AI Prediction</h4>
+                    <p style="margin-bottom: 0.5rem;">Project Completion Date:</p>
+                    <div class="prediction-date">Jan 24, 2026</div>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">
+                        Based on current velocity and team capacity analysis
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('settingsModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        function saveSettings() {
+            const settings = {
+                autoAssign: document.getElementById('autoAssign').checked,
+                mlPredictions: document.getElementById('mlPredictions').checked,
+                notifications: document.getElementById('notifications').checked,
+                theme: document.getElementById('theme').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value
+            };
+            
+            alert('✅ Settings saved successfully!\n\n' + 
+                  `Auto-Assign: ${settings.autoAssign ? 'ON' : 'OFF'}\n` +
+                  `ML Predictions: ${settings.mlPredictions ? 'ON' : 'OFF'}\n` +
+                  `Theme: ${settings.theme}\n` +
+                  `Work Hours: ${settings.startTime} - ${settings.endTime}`);
+            
+            toggleSettings();
+        }
+        
+        function autoAssign() {
+            alert('🤖 AI is analyzing team capacity and skills...\n\n✓ Task assigned to optimal team member\n✓ Deadline automatically calculated\n✓ Dependencies identified');
+        }
+        
+        // Simulate real-time progress updates
+        setInterval(() => {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const currentWidth = parseInt(bar.style.width);
+                if (currentWidth < 100 && Math.random() > 0.7) {
+                    bar.style.width = Math.min(currentWidth + 1, 100) + '%';
+                }
+            });
+        }, 3000);
+    </script>
+</body>
+</html>
